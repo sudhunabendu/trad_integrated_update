@@ -1,0 +1,11 @@
+import { Router } from 'express';
+import { requireMarketplaceKey } from '../middlewares/auth.js';
+import { validate } from '../middlewares/validate.js';
+import { marketplaceTenantCreateSchema } from '../validators/tenant.schema.js';
+import * as c from '../controllers/marketplace.controller.js';
+const r=Router();
+r.post('/marketplaces/:code/tenants', requireMarketplaceKey, validate(marketplaceTenantCreateSchema), c.create);
+r.get('/marketplaces/:code/tenants/:extRef', requireMarketplaceKey, c.get);
+r.patch('/marketplaces/:code/tenants/:extRef', requireMarketplaceKey, c.patch);
+r.delete('/marketplaces/:code/tenants/:extRef', requireMarketplaceKey, c.remove);
+export default r;

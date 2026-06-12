@@ -1,0 +1,33 @@
+import express from 'express';
+import helmet from 'helmet';
+import cors from 'cors';
+import pinoHttp from 'pino-http';
+import { env } from './config/env.js';
+import { logger } from './config/logger.js';
+import { trace } from './middlewares/trace.js';
+import { metering } from './middlewares/metering.js';
+import { errorHandler, notFoundHandler } from './middlewares/error-handler.js';
+import screening from './routes/screening.routes.js';
+import tenants from './routes/tenant.routes.js';
+import admin from './routes/admin.routes.js';
+import marketplaces from './routes/marketplace.routes.js';
+import regulatory from './routes/regulatory.routes.js';
+import health from './routes/health.routes.js';
+import billing from './routes/billing.routes.js';
+import users from './routes/user.routes.js';
+export function createApp(){
+  const app=express();
+  app.disable('x-powered-by');
+  app.use(helmet());
+  app.use(cors({ origin: env.CORS_ORIGIN || true, maxAge: 300 }));
+  app.use(express.json({ limit:'1mb' }));
+  app.use(trace);
+  app.use(pinoHttp({ logger }));
+  app.use(metering);
+  app.use('/v1', screening, tenants, admin, marketplaces, regulatory, users);
+  app.use('/', billing);
+  app.use('/', health);
+  app.use(notFoundHandler);
+  app.use(errorHandler);
+  return app;
+}

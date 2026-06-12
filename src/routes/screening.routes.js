@@ -1,0 +1,12 @@
+import { Router } from 'express';
+import * as c from '../controllers/screening.controller.js';
+import { requireApiKey, requireScope } from '../middlewares/auth.js';
+import { validate } from '../middlewares/validate.js';
+import { partySchema, productSchema, transactionSchema, asyncScreeningSchema } from '../validators/screening.schema.js';
+const r=Router();
+r.post('/screening/party', requireApiKey, requireScope('screening:write'), validate(partySchema), c.party);
+r.post('/screening/product', requireApiKey, requireScope('screening:write'), validate(productSchema), c.product);
+r.post('/screening/transaction', requireApiKey, requireScope('screening:write'), validate(transactionSchema), c.transaction);
+r.post('/screenings', requireApiKey, requireScope('screening:write'), validate(asyncScreeningSchema), c.submitAsync);
+r.get('/screenings/:id', requireApiKey, requireScope('screening:read'), c.getAsync);
+export default r;
